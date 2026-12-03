@@ -22,6 +22,7 @@ test("checkout arguments and workspace boundaries", async (t) => {
     ref: "",
     path: ".",
     depth: "",
+    lfs: "",
     additionalRefs: [],
     workflowRepository: "acme/project",
     workflowSha: "1234567890abcdef1234567890abcdef12345678",
@@ -92,6 +93,25 @@ test("checkout arguments and workspace boundaries", async (t) => {
     await assert.rejects(
       checkoutArgs({ ...options, depth }),
       /depth must be a non-negative integer/,
+    );
+  }
+  assert.deepEqual(
+    await checkoutArgs({ ...options, lfs: "mirror", depth: "2" }),
+    [
+      "clone",
+      "--depth",
+      "2",
+      "--lfs",
+      "mirror",
+      "--",
+      "github.com/acme/project@1234567890abcdef1234567890abcdef12345678",
+      workspace,
+    ],
+  );
+  for (const lfs of ["true", "false", "direct"]) {
+    await assert.rejects(
+      checkoutArgs({ ...options, lfs }),
+      /lfs must be mirror or empty/,
     );
   }
   await assert.rejects(

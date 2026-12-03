@@ -84,3 +84,29 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Bundled action failed" }
           if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw "Unexpected default-path checkout commit" }
           if (!(Test-Path action.yml)) { throw "Expected repository files in the default workspace" }
+  lfs-mirror:
+    runs-on: nscloud-ubuntu-26.04-amd64-8x16
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: action
+      - name: Configure LFS fixture
+        run: |
+          # Test-only attributes keep ordinary checkouts from downloading the fixture.
+          printf '%s filter=lfs diff=lfs merge=lfs -text\n' \
+            .github/testdata/lfs-mirror/payload.txt > "$RUNNER_TEMP/lfs-mirror.attributes"
+          git config --global core.attributesFile "$RUNNER_TEMP/lfs-mirror.attributes"
+          git config --global lfs.fetchinclude .github/testdata/lfs-mirror/payload.txt
+          git config --global lfs.fetchexclude ""
+          git config --global lfs.storage "$RUNNER_TEMP/lfs-mirror"
+      - uses: ./action
+        with:
+          path: source
+          nsgit-version: v0.1.55
+          lfs: mirror
+      - name: Verify LFS mirror hydration
+        working-directory: source
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo "fbd9fb8dd3243a6ffb81bc73882dbab6296c21e3dbb1b00cd0c35c92b65e87ca  .github/testdata/lfs-mirror/payload.txt" | sha256sum -c -

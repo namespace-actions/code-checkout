@@ -18,6 +18,8 @@ inputs:
     default: .
   depth:
     description: Git history depth. Leave empty to use the nsgit default; 0 fetches full history. Depths above 1 require a Git clone mechanism.
+  lfs:
+    description: Set to mirror to download LFS files through the Namespace LFS mirror. Requires nsgit v0.1.55 or newer and git-lfs. Leave empty to preserve existing checkout behavior and compatibility with older nsgit releases.
   additional-refs:
     description: Additional refs to include in the snapshot, one per line.
 runs:

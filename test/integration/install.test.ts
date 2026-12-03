@@ -12,6 +12,7 @@ import {
 import { tmpdir } from "node:os";
 import * as path from "node:path";
 import { test } from "node:test";
+import { checkoutArgs } from "../../src/checkout.js";
 import { installNsgit, resolveRelease } from "../../src/nsgit.js";
 
 test("pinned releases, checksum rejection, executable install, and cache reuse", async (t) => {
@@ -53,10 +54,6 @@ test("pinned releases, checksum rejection, executable install, and cache reuse",
       process.platform === "win32" ? "nsgit.exe" : "nsgit",
     ),
   );
-  assert.match(
-    execFileSync(executable, ["clone", "--help"], { encoding: "utf8" }),
-    /clone/,
-  );
   await stat(`${path.dirname(executable)}.complete`);
   assert.ok(
     (await readFile(process.env.GITHUB_PATH, "utf8")).includes(
@@ -84,11 +81,33 @@ test("pinned releases, checksum rejection, executable install, and cache reuse",
     path.basename(path.dirname(path.dirname(otherExecutable))),
     "0.1.53",
   );
-  assert.match(
-    execFileSync(otherExecutable, ["clone", "--help"], { encoding: "utf8" }),
-    /clone/,
-  );
   assert.equal((await stat(executable)).mtimeMs, before.mtimeMs);
+
+  const mirrorExecutable = await installNsgit(await resolveRelease("v0.1.55"));
+  for (const [binary, lfs] of [
+    [executable, ""],
+    [otherExecutable, ""],
+    [mirrorExecutable, ""],
+    [mirrorExecutable, "mirror"],
+  ]) {
+    const args = await checkoutArgs({
+      repository: "",
+      ref: "",
+      path: "checkout",
+      depth: "",
+      lfs,
+      additionalRefs: [],
+      workflowRepository: "namespace-actions/code-checkout",
+      workflowSha: "main",
+      workspace: root,
+    });
+    assert.match(
+      execFileSync(binary, [args[0], "--help", ...args.slice(1)], {
+        encoding: "utf8",
+      }),
+      /clone/,
+    );
+  }
 
   const latest = await resolveRelease("latest");
   assert.match(latest.version, /^v?\d+\.\d+\.\d+$/);

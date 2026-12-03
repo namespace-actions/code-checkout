@@ -34327,6 +34327,12 @@ async function checkoutArgs(options) {
         }
         args.push("--depth", String(Number(options.depth)));
     }
+    if (options.lfs !== "") {
+        if (options.lfs !== "mirror") {
+            throw new Error("lfs must be mirror or empty");
+        }
+        args.push("--lfs", options.lfs);
+    }
     for (const additionalRef of options.additionalRefs) {
         args.push("--additional_ref", additionalRef);
     }
@@ -35258,6 +35264,7 @@ async function run() {
         ref: getInput("ref"),
         path: getInput("path") || ".",
         depth: getInput("depth"),
+        lfs: getInput("lfs"),
         additionalRefs: getMultilineInput("additional-refs"),
         workflowRepository: process.env.GITHUB_REPOSITORY || "",
         workflowSha: process.env.GITHUB_SHA || "",

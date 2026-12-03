@@ -6,6 +6,7 @@ interface CheckoutOptions {
   ref: string;
   path: string;
   depth: string;
+  lfs: string;
   additionalRefs: string[];
   workflowRepository: string;
   workflowSha: string;
@@ -63,6 +64,12 @@ export async function checkoutArgs(
       throw new Error("depth must be a non-negative integer");
     }
     args.push("--depth", String(Number(options.depth)));
+  }
+  if (options.lfs !== "") {
+    if (options.lfs !== "mirror") {
+      throw new Error("lfs must be mirror or empty");
+    }
+    args.push("--lfs", options.lfs);
   }
   for (const additionalRef of options.additionalRefs) {
     args.push("--additional_ref", additionalRef);

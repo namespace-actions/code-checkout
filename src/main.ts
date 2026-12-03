@@ -9,6 +9,7 @@ async function run(): Promise<void> {
     ref: core.getInput("ref"),
     path: core.getInput("path") || ".",
     depth: core.getInput("depth"),
+    lfs: core.getInput("lfs"),
     additionalRefs: core.getMultilineInput("additional-refs"),
     workflowRepository: process.env.GITHUB_REPOSITORY || "",
     workflowSha: process.env.GITHUB_SHA || "",
