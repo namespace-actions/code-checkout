@@ -50,7 +50,7 @@ The action verifies the release's SHA-256 checksum before extraction and install
 
 For pull requests, the default is GitHub's workflow SHA (normally the merge commit), just like the documented shell example. Set `ref: ${{ github.event.pull_request.head.sha }}` to check out the head commit instead, provided the configured repository contains it.
 
-This is not a full replacement for every `actions/checkout` option. It does not clean a nonempty destination, persist GitHub credentials, or expose submodule, LFS, or sparse-checkout settings. GitHub Enterprise is not supported. Git snapshot/authentication failures fail the step; there is no fallback to a direct Git clone.
+This is not a full replacement for every `actions/checkout` option. It does not clean a nonempty destination, persist GitHub credentials, or expose submodule or sparse-checkout settings. GitHub Enterprise is not supported. Git snapshot/authentication failures fail the step; there is no fallback to a direct Git clone.
 
 ## Check out multiple private repositories
 
